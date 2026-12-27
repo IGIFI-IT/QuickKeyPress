@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QuickKeyPress.App/QuickKeyPress.App.csproj" />
+  </Folder>
+</Solution>
