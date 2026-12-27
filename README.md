@@ -85,6 +85,26 @@ dotnet test
 
 `dotnet test` also writes screenshots of the real windows to `artifacts/screenshots/`.
 
+## Installing it without the .NET SDK
+
+**Planned, not shipped yet.** There is no release to download today: the only way to run the
+application right now is from source with the .NET 10 SDK, as described above.
+
+Once the test suite is green, a separate self-contained build is produced for each platform. The .NET
+runtime is bundled inside it, so nothing has to be installed first, and Windows is the first target.
+The `Packaged builds` workflow (`.github/workflows/packaged-builds.yml`) runs the tests, then
+publishes one single-file build per platform and uploads it as an artifact of that run, downloadable
+from the Actions tab:
+
+| Artifact | File in the artifact | Runs on |
+| --- | --- | --- |
+| `QuickKeyPress-win-x64` | `QuickKeyPress-win-x64.zip`, about 47 MB | Windows 10/11 x64, no SDK needed |
+| `QuickKeyPress-linux-x64` | `QuickKeyPress-linux-x64.tar.gz`, about 47 MB | Linux x64, no SDK needed |
+| `QuickKeyPress-osx-x64` | `QuickKeyPress-osx-x64.tar.gz`, about 49 MB | macOS x64, no SDK needed |
+
+To run it on Windows without the SDK: download and unzip `QuickKeyPress-win-x64.zip`, then start
+`QuickKeyPress.App.exe`. Nothing else needs installing.
+
 ## Project structure
 
 ```
