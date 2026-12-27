@@ -18,10 +18,21 @@ look a shortcut up.
   `Ctrl + S` Save.
 - **Moving the panel** by dragging its header.
 - **Adjusting the panel's transparency** with the opacity slider (40%-100%).
+- **Pin the panel where you want it**: the position is remembered per screen and restored at launch,
+  and it is always kept inside the visible work area, so a monitor that is no longer attached cannot
+  leave the panel off-screen.
+- **Hold Ctrl to show the panel** at its pinned spot, without taking focus from the application you
+  are in; releasing Ctrl hides it. Windows uses a low-level keyboard hook, Linux/X11 reads the
+  keyboard state from the X server. A settings checkbox turns it off.
+- **Favourites**: star a shortcut and it is listed first, ahead of the other shortcuts.
+- **Text-field context**: while a text field has focus the panel shows the text-editing shortcuts
+  (cut, copy, paste, undo, select all, delete) instead of the general list.
 - **Shortcut data separated from the UI** behind `IShortcutProvider`, with
   `SampleShortcutProvider` as the temporary implementation.
-- **Automated tests** (21): shortcut provider, view models, the drag controller, and headless UI
-  tests that render the real windows with Skia and check the rendered pixels.
+- **Automated tests** (55): placement clamping, settings round-trip, favourites ordering and
+  persistence, context switching, the Ctrl hold state machine, the shortcut provider, view models,
+  the drag controller, and headless UI tests that render the real windows with Skia and check the
+  rendered pixels.
 
 ### Planned, not implemented yet
 
@@ -29,10 +40,13 @@ Nothing in this list works today; it is tracked in the issues.
 
 - Real shortcut data and per-application lookup from `QuickKeyPress.Core` (issue #2) and the shared
   shortcut data model (issue #3).
-- Showing and hiding the panel from a global hotkey (for example while `Ctrl` is held). Today the
-  panel is opened from the main window only.
+- **Per-application shortcut sets for the Google apps (Gmail, Docs, Sheets) and for VS Code.**
+  Today the panel shows one general set plus the text-editing set, all from sample data.
+- Real per-application context detection. Today the context is detected inside the application
+  itself, not in the application you are using.
+- The Ctrl watch on macOS; it is implemented for Windows and X11 only.
 - The final visual design from the Figma work (issues #7 and #8), including the light theme.
-- Windows packaging and an installer, searching inside the panel, and settings.
+- Windows packaging and an installer, searching inside the panel, and a settings window.
 
 ## Technologies
 
@@ -140,9 +154,11 @@ for the Core library. The Core project is tracked in issue #2 and is not in this
 1. Initial Avalonia application with a main window (#4).
 2. Floating shortcut panel prototype (#5).
 3. Core project: shortcut data model and API (#2, #3), then a Core-backed `IShortcutProvider`.
-4. Visual design from Figma (#7, #8), including the light theme.
-5. Global hotkey to show the panel, search inside the panel, settings.
-6. QA pass on a Windows build (#9, #10) and packaging.
+4. Per-application shortcut sets for the Google apps (Gmail, Docs, Sheets) and VS Code, and real
+   per-application context detection, once Core provides the data (#2, #3).
+5. Visual design from Figma (#7, #8), including the light theme.
+6. The Ctrl watch on macOS, search inside the panel, a settings window.
+7. QA pass on a Windows build (#9, #10) and packaging.
 
 ## Contributing
 
