@@ -22,7 +22,7 @@
     </Style>
   </Window.Styles>
 
-  <Grid Margin="32" RowDefinitions="Auto,Auto,Auto,*,Auto">
+  <Grid Margin="32" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
 
     <StackPanel Grid.Row="0" Spacing="6">
       <TextBlock Text="QuickKeyPress" FontSize="30" FontWeight="SemiBold" Foreground="#F5F7FA" />
@@ -72,6 +72,23 @@
             Background="#1B1F27"
             BorderBrush="#262C36"
             BorderThickness="1">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="sectionTitle" Text="Hold Ctrl to show the panel" />
+        <CheckBox x:Name="HoldCtrlCheckBox"
+                  IsChecked="{Binding ShowPanelWhileCtrlHeld, Mode=TwoWay}"
+                  IsEnabled="{Binding HoldKeySupported}"
+                  Content="Show the panel while Ctrl is held, at its pinned spot" />
+        <TextBlock Classes="body" FontSize="12" Text="{Binding HoldKeyStatus}" />
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Row="3"
+            Margin="0,16,0,0"
+            Padding="18"
+            CornerRadius="12"
+            Background="#1B1F27"
+            BorderBrush="#262C36"
+            BorderThickness="1">
       <StackPanel Spacing="10">
         <TextBlock Classes="sectionTitle" Text="Sample shortcuts" />
         <TextBlock Classes="body" FontSize="12" Text="{Binding Application}" />
@@ -95,7 +112,7 @@
       </StackPanel>
     </Border>
 
-    <TextBlock Grid.Row="4"
+    <TextBlock Grid.Row="5"
                Text="QuickKeyPress desktop prototype"
                FontSize="12"
                Foreground="#5C6675" />

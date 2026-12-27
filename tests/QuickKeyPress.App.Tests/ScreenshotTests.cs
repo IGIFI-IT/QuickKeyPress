@@ -1,7 +1,9 @@
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using QuickKeyPress.App.Hotkeys;
 using QuickKeyPress.App.Services;
+using QuickKeyPress.App.Settings;
 using QuickKeyPress.App.ViewModels;
 using QuickKeyPress.App.Views;
 
@@ -19,7 +21,9 @@ public class ScreenshotTests
         var directory = Path.Combine(RepositoryRoot(), "artifacts", "screenshots");
         Directory.CreateDirectory(directory);
 
-        var viewModel = new MainWindowViewModel(new SampleShortcutProvider());
+        var store = new SettingsStore(Path.Combine(Path.GetTempPath(), "qkp-screenshot-" + Guid.NewGuid().ToString("N"), "settings.json"));
+        var services = new AppServices(new SampleShortcutProvider(), store, store.Load(), new NullHoldKeyWatcher());
+        var viewModel = new MainWindowViewModel(services);
 
         var mainWindow = new MainWindow { DataContext = viewModel };
         mainWindow.Show();
