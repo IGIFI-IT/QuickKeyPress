@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using QuickKeyPress.App.Models;
 using QuickKeyPress.App.Services;
 using QuickKeyPress.App.Settings;
 
@@ -15,7 +16,9 @@ public sealed class FloatingPanelViewModel : ObservableObject
     public const double MaximumOpacity = 1.0;
 
     private readonly FavouritesService? _favourites;
-    private readonly List<ShortcutItemViewModel> _allItems;
+    private readonly IShortcutProvider _shortcutProvider;
+    private List<ShortcutItemViewModel> _allItems;
+    private ShortcutContext _context = ShortcutContext.General;
     private double _panelOpacity = 0.92;
     private bool _isPinned;
 
@@ -25,15 +28,8 @@ public sealed class FloatingPanelViewModel : ObservableObject
 
         Application = application;
         _favourites = favourites;
-
-        _allItems = shortcutProvider.GetShortcutsFor(application)
-            .Select(shortcut => new ShortcutItemViewModel(shortcut))
-            .ToList();
-
-        foreach (var item in _allItems)
-        {
-            item.IsFavourite = favourites?.IsFavourite(item.Combination) ?? false;
-        }
+        _shortcutProvider = shortcutProvider;
+        _allItems = BuildItems();
 
         Shortcuts = new ObservableCollection<ShortcutItemViewModel>();
         ApplyOrdering();
@@ -49,6 +45,54 @@ public sealed class FloatingPanelViewModel : ObservableObject
 
     /// <summary>The application the listed shortcuts belong to.</summary>
     public string Application { get; }
+
+    /// <summary>Which shortcuts are relevant right now: the general set, or text editing.</summary>
+    public ShortcutContext Context
+    {
+        get => _context;
+        private set
+        {
+            if (SetProperty(ref _context, value))
+            {
+                OnPropertyChanged(nameof(ContextLabel));
+                OnPropertyChanged(nameof(IsTextEditing));
+            }
+        }
+    }
+
+    public bool IsTextEditing => Context == ShortcutContext.TextEditing;
+
+    public string ContextLabel => Context == ShortcutContext.TextEditing
+        ? $"{Application} - text field"
+        : Application;
+
+    /// <summary>Switches the list to the shortcuts for the given context.</summary>
+    public void SetContext(ShortcutContext context)
+    {
+        if (Context == context)
+        {
+            return;
+        }
+
+        Context = context;
+        _allItems = BuildItems();
+        ApplyOrdering();
+    }
+
+    /// <summary>Builds the rows for the current context, favourites first, otherwise provider order.</summary>
+    private List<ShortcutItemViewModel> BuildItems()
+    {
+        var items = _shortcutProvider.GetShortcutsFor(Application, Context)
+            .Select(shortcut => new ShortcutItemViewModel(shortcut))
+            .ToList();
+
+        foreach (var item in items)
+        {
+            item.IsFavourite = _favourites?.IsFavourite(item.Combination) ?? false;
+        }
+
+        return items;
+    }
 
     /// <summary>The shortcuts in display order: favourites first, then the rest.</summary>
     public ObservableCollection<ShortcutItemViewModel> Shortcuts { get; }

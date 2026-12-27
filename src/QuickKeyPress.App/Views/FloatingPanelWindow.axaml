@@ -100,7 +100,7 @@
                        FontSize="14"
                        FontWeight="SemiBold"
                        Foreground="{StaticResource PrimaryTextBrush}" />
-            <TextBlock Text="{Binding Application}"
+            <TextBlock Text="{Binding ContextLabel}"
                        FontSize="11"
                        Foreground="{StaticResource SecondaryTextBrush}" />
           </StackPanel>

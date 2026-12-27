@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using QuickKeyPress.App.Hotkeys;
+using QuickKeyPress.App.Models;
 using QuickKeyPress.App.ViewModels;
 
 namespace QuickKeyPress.App.Views;
@@ -17,6 +18,10 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+
+        // A text field in our own window switches the panel to the text-editing shortcuts.
+        ContextTextBox.GotFocus += (_, _) => ViewModel?.Panel.SetContext(ShortcutContext.TextEditing);
+        ContextTextBox.LostFocus += (_, _) => ViewModel?.Panel.SetContext(ShortcutContext.General);
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;

@@ -79,6 +79,9 @@
                   IsEnabled="{Binding HoldKeySupported}"
                   Content="Show the panel while Ctrl is held, at its pinned spot" />
         <TextBlock Classes="body" FontSize="12" Text="{Binding HoldKeyStatus}" />
+        <TextBox x:Name="ContextTextBox"
+                 Margin="0,6,0,0"
+                 Watermark="Click here and type: the panel switches to the text-editing shortcuts" />
       </StackPanel>
     </Border>
 
