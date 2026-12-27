@@ -27,7 +27,7 @@ public class ScreenshotTests
         using (var frame = mainWindow.CaptureRenderedFrame())
         {
             Assert.NotNull(frame);
-            frame!.Save(Path.Combine(directory, "main-window.png"));
+            SavePng(frame!, Path.Combine(directory, "main-window.png"));
         }
 
         mainWindow.Close();
@@ -44,7 +44,7 @@ public class ScreenshotTests
             using var frame = panel.CaptureRenderedFrame();
             Assert.NotNull(frame);
             var name = $"floating-panel-opacity-{(int)Math.Round(opacity * 100)}.png";
-            frame!.Save(Path.Combine(directory, name));
+            SavePng(frame!, Path.Combine(directory, name));
 
             panel.Close();
         }
@@ -53,6 +53,9 @@ public class ScreenshotTests
         Assert.True(File.Exists(Path.Combine(directory, "floating-panel-opacity-100.png")));
         Assert.True(File.Exists(Path.Combine(directory, "floating-panel-opacity-55.png")));
     }
+
+    private static void SavePng(Avalonia.Media.Imaging.WriteableBitmap bitmap, string path)
+        => bitmap.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
 
     private static string RepositoryRoot()
     {
