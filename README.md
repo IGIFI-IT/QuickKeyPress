@@ -1,0 +1,135 @@
+# QuickKeyPress
+
+QuickKeyPress shows the keyboard shortcuts of the application you are currently using in a small
+floating panel that stays on top of other windows, so you do not have to leave what you are doing to
+look a shortcut up.
+
+> **Status: early prototype.** This repository contains the Avalonia desktop application and its
+> floating shortcut panel. The shortcut data source (`QuickKeyPress.Core`) is not in this repository
+> yet, so the application runs on temporary sample data.
+
+## Features
+
+### Implemented in this repository
+
+- **Desktop application** (C# / Avalonia) with a main window.
+- **Floating shortcut panel**: borderless, always on top, opened from the main window.
+- **Sample shortcuts** in the panel: `Ctrl + C` Copy, `Ctrl + V` Paste, `Ctrl + Z` Undo,
+  `Ctrl + S` Save.
+- **Moving the panel** by dragging its header.
+- **Adjusting the panel's transparency** with the opacity slider (40%-100%).
+- **Shortcut data separated from the UI** behind `IShortcutProvider`, with
+  `SampleShortcutProvider` as the temporary implementation.
+- **Automated tests** (21): shortcut provider, view models, the drag controller, and headless UI
+  tests that render the real windows with Skia and check the rendered pixels.
+
+### Planned, not implemented yet
+
+Nothing in this list works today; it is tracked in the issues.
+
+- Real shortcut data and per-application lookup from `QuickKeyPress.Core` (issue #2) and the shared
+  shortcut data model (issue #3).
+- Showing and hiding the panel from a global hotkey (for example while `Ctrl` is held). Today the
+  panel is opened from the main window only.
+- The final visual design from the Figma work (issues #7 and #8), including the light theme.
+- Windows packaging and an installer, searching inside the panel, and settings.
+
+## Technologies
+
+| Area | Used |
+| --- | --- |
+| Language and runtime | C# and .NET 10 |
+| UI framework | Avalonia UI 12.2.2 (Fluent theme, bundled Inter font) |
+| Tests | xUnit v3 with Avalonia.Headless and Skia rendering |
+
+## Running the application
+
+### Windows
+
+1. Install the .NET 10 SDK: <https://dotnet.microsoft.com/download/dotnet/10.0>
+2. Clone the repository and go to its folder:
+
+   ```powershell
+   git clone https://github.com/IGIFI-IT/QuickKeyPress.git
+   cd QuickKeyPress
+   ```
+
+3. Run the application:
+
+   ```powershell
+   dotnet run --project src/QuickKeyPress.App
+   ```
+
+4. In the main window, press **Open panel** to show the floating panel.
+
+In Visual Studio 2026, open `QuickKeyPress.slnx`, set `QuickKeyPress.App` as the startup project and
+press F5.
+
+### Linux and macOS
+
+The same commands work, because Avalonia is cross-platform:
+
+```bash
+dotnet run --project src/QuickKeyPress.App
+```
+
+On Linux the desktop needs a window compositor for the panel's transparency to show what is behind
+the panel.
+
+### Build and tests
+
+```bash
+dotnet build
+dotnet test
+```
+
+`dotnet test` also writes screenshots of the real windows to `artifacts/screenshots/`.
+
+## Project structure
+
+```
+QuickKeyPress.slnx                     solution
+global.json                            pins the .NET SDK
+src/QuickKeyPress.App/                 desktop application (Avalonia)
+  Program.cs                           entry point
+  App.axaml, App.axaml.cs              application, theme and startup
+  Models/Shortcut.cs                   one shortcut entry
+  Services/IShortcutProvider.cs        how the UI gets shortcuts (Core plugs in here)
+  Services/SampleShortcutProvider.cs   temporary sample data
+  ViewModels/                          main window and panel view models
+  Views/MainWindow.axaml               main window
+  Views/FloatingPanelWindow.axaml      floating panel
+  Controls/PanelDragController.cs      drag-to-move logic
+tests/QuickKeyPress.App.Tests/         unit and headless UI tests
+docs/screenshots/                      screenshots used in the issues and pull requests
+```
+
+The agreed layout is `src/QuickKeyPress.App/` for the desktop application and `src/QuickKeyPress.Core/`
+for the Core library. The Core project is tracked in issue #2 and is not in this repository yet.
+
+## Screenshots
+
+![Main window](docs/screenshots/main-window.png)
+
+![Floating panel at 100% opacity](docs/screenshots/panel-100.png)
+
+![Floating panel at 55% opacity](docs/screenshots/panel-55.png)
+
+## Roadmap
+
+1. Initial Avalonia application with a main window (#4).
+2. Floating shortcut panel prototype (#5).
+3. Core project: shortcut data model and API (#2, #3), then a Core-backed `IShortcutProvider`.
+4. Visual design from Figma (#7, #8), including the light theme.
+5. Global hotkey to show the panel, search inside the panel, settings.
+6. QA pass on a Windows build (#9, #10) and packaging.
+
+## Contributing
+
+- Work on a branch per issue (`feature/<topic>` or `docs/<topic>`) and open a pull request that links
+  the issue with `Closes #<number>`.
+- Keep `dotnet build` and `dotnet test` green before pushing.
+- Keep shortcut data out of the views: read it through `IShortcutProvider` so the Core project can
+  provide it.
+- Agree data model changes with the Core Developer and the Research Specialist first (issue #3).
+- Do not describe planned features as working, in the README or in a pull request.
