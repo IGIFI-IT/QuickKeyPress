@@ -23,15 +23,26 @@ public class ScreenshotTests
 
         var store = new SettingsStore(Path.Combine(Path.GetTempPath(), "qkp-screenshot-" + Guid.NewGuid().ToString("N"), "settings.json"));
         var services = new AppServices(new SampleShortcutProvider(), store, store.Load(), new NullHoldKeyWatcher());
+        services.Favourites.SetFavourite("Ctrl + S", true);
+        services.Favourites.SetFavourite("Ctrl + T", true);
         var viewModel = new MainWindowViewModel(services);
 
         var mainWindow = new MainWindow { DataContext = viewModel };
         mainWindow.Show();
         Dispatcher.UIThread.RunJobs();
-        using (var frame = mainWindow.CaptureRenderedFrame())
+        CaptureMainWindow(mainWindow, Path.Combine(directory, "main-window.png"));
+
+        foreach (var section in new[]
+                 {
+                     (Name: "search", Page: "Search"),
+                     (Name: "favorites", Page: "Favorites"),
+                     (Name: "categories", Page: "Categories"),
+                     (Name: "settings", Page: "Settings")
+                 })
         {
-            Assert.NotNull(frame);
-            SavePng(frame!, Path.Combine(directory, "main-window.png"));
+            viewModel.NavigateTo(section.Page);
+            Dispatcher.UIThread.RunJobs();
+            CaptureMainWindow(mainWindow, Path.Combine(directory, $"{section.Name}-window.png"));
         }
 
         mainWindow.Close();
@@ -54,8 +65,19 @@ public class ScreenshotTests
         }
 
         Assert.True(File.Exists(Path.Combine(directory, "main-window.png")));
+        Assert.True(File.Exists(Path.Combine(directory, "search-window.png")));
+        Assert.True(File.Exists(Path.Combine(directory, "favorites-window.png")));
+        Assert.True(File.Exists(Path.Combine(directory, "categories-window.png")));
+        Assert.True(File.Exists(Path.Combine(directory, "settings-window.png")));
         Assert.True(File.Exists(Path.Combine(directory, "floating-panel-opacity-100.png")));
         Assert.True(File.Exists(Path.Combine(directory, "floating-panel-opacity-55.png")));
+    }
+
+    private static void CaptureMainWindow(MainWindow window, string path)
+    {
+        using var frame = window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        SavePng(frame!, path);
     }
 
     private static void SavePng(Avalonia.Media.Imaging.WriteableBitmap bitmap, string path)
