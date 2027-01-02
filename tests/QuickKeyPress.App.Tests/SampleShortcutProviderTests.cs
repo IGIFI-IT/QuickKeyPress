@@ -6,17 +6,18 @@ namespace QuickKeyPress.App.Tests;
 public class SampleShortcutProviderTests
 {
     [Fact]
-    public void Returns_the_four_prototype_shortcuts()
+    public void Returns_twelve_prototype_shortcuts_across_four_categories()
     {
         var shortcuts = new SampleShortcutProvider().GetShortcutsFor(SampleShortcutProvider.SampleApplication, ShortcutContext.General);
 
-        Assert.Equal(4, shortcuts.Count);
+        Assert.Equal(12, shortcuts.Count);
         Assert.Equal(
-            ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + S"],
+            ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + S", "Ctrl + T", "Ctrl + W", "Ctrl + Shift + T", "Ctrl + L", "Alt + Left", "Alt + Right", "Ctrl + F", "Ctrl + P"],
             shortcuts.Select(shortcut => shortcut.Combination));
         Assert.Equal(
-            ["Copy", "Paste", "Undo", "Save"],
+            ["Copy", "Paste", "Undo", "Save", "Open a new tab", "Close the current tab", "Reopen the last closed tab", "Focus the address bar", "Go back one page", "Go forward one page", "Find text on this page", "Print this page"],
             shortcuts.Select(shortcut => shortcut.Description));
+        Assert.Equal(["Editing", "Tabs", "Navigation", "Pages"], shortcuts.Select(shortcut => shortcut.Category).Distinct());
     }
 
     [Fact]
