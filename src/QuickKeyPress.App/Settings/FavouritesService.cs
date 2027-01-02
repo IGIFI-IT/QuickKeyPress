@@ -14,6 +14,8 @@ public sealed class FavouritesService
 
     public IReadOnlyCollection<string> Favourites => _settings.FavouriteShortcuts;
 
+    public event EventHandler? Changed;
+
     public bool IsFavourite(string combination) => _settings.FavouriteShortcuts.Contains(combination);
 
     public void SetFavourite(string combination, bool isFavourite)
@@ -25,6 +27,7 @@ public sealed class FavouritesService
         if (changed)
         {
             _store.Save(_settings);
+            Changed?.Invoke(this, EventArgs.Empty);
         }
     }
 
