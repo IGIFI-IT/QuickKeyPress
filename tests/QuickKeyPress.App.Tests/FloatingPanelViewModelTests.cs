@@ -6,7 +6,7 @@ namespace QuickKeyPress.App.Tests;
 public class FloatingPanelViewModelTests
 {
     private static FloatingPanelViewModel CreateViewModel()
-        => new(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication);
+        => new(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform);
 
     [Fact]
     public void Lists_the_shortcuts_it_gets_from_the_provider()
