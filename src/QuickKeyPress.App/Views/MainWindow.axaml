@@ -1,50 +1,103 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:QuickKeyPress.App.ViewModels"
         x:Class="QuickKeyPress.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
         Title="QuickKeyPress"
-        Width="640" Height="420"
-        MinWidth="520" MinHeight="360"
+        Width="680" Height="520"
+        MinWidth="560" MinHeight="440"
         WindowStartupLocation="CenterScreen"
         Background="#12141A">
 
-  <Grid Margin="32" RowDefinitions="Auto,Auto,Auto,*">
-    <TextBlock Grid.Row="0"
-               Text="QuickKeyPress"
-               FontSize="30"
-               FontWeight="SemiBold"
-               Foreground="#F5F7FA" />
+  <Window.Styles>
+    <Style Selector="TextBlock.sectionTitle">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#F5F7FA" />
+    </Style>
+    <Style Selector="TextBlock.body">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="#9AA4B2" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </Window.Styles>
 
-    <TextBlock Grid.Row="1"
-               Margin="0,6,0,0"
-               Text="Keyboard shortcuts for the application you are using, one keystroke away."
-               FontSize="14"
-               Foreground="#9AA4B2"
-               TextWrapping="Wrap" />
+  <Grid Margin="32" RowDefinitions="Auto,Auto,Auto,*,Auto">
 
-    <Border Grid.Row="2"
+    <StackPanel Grid.Row="0" Spacing="6">
+      <TextBlock Text="QuickKeyPress" FontSize="30" FontWeight="SemiBold" Foreground="#F5F7FA" />
+      <TextBlock Classes="body"
+                 Text="Keyboard shortcuts for the application you are using, one keystroke away." />
+    </StackPanel>
+
+    <Border Grid.Row="1"
             Margin="0,24,0,0"
             Padding="18"
             CornerRadius="12"
             Background="#1B1F27"
             BorderBrush="#262C36"
             BorderThickness="1">
-      <StackPanel Spacing="6">
-        <TextBlock Text="Desktop application shell"
-                   FontSize="15"
-                   FontWeight="SemiBold"
-                   Foreground="#F5F7FA" />
-        <TextBlock Text="This build contains the Avalonia application and its main window. The floating shortcut panel is tracked separately (issue #5)."
-                   FontSize="13"
-                   Foreground="#9AA4B2"
-                   TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+        <TextBlock Grid.Row="0" Grid.Column="0" Classes="sectionTitle" Text="Floating shortcut panel" />
+        <TextBlock Grid.Row="1"
+                   Grid.Column="0"
+                   Margin="0,6,16,0"
+                   Classes="body"
+                   Text="A borderless panel that stays on top of other windows. Drag its header to move it, and use its transparency slider to make it see-through." />
+        <Button Grid.Row="0"
+                Grid.RowSpan="3"
+                Grid.Column="1"
+                x:Name="OpenPanelButton"
+                VerticalAlignment="Center"
+                Padding="16,9"
+                CornerRadius="8"
+                Background="#2E6BFF"
+                Foreground="White"
+                FontWeight="SemiBold"
+                Content="Open panel"
+                Click="OnOpenPanelClick" />
+        <TextBlock Grid.Row="2"
+                   Grid.Column="0"
+                   Margin="0,10,0,0"
+                   Classes="body"
+                   FontSize="12"
+                   Text="{Binding DataSourceNote}" />
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="2"
+            Margin="0,16,0,0"
+            Padding="18"
+            CornerRadius="12"
+            Background="#1B1F27"
+            BorderBrush="#262C36"
+            BorderThickness="1">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="sectionTitle" Text="Sample shortcuts" />
+        <TextBlock Classes="body" FontSize="12" Text="{Binding Application}" />
+        <ItemsControl ItemsSource="{Binding Preview}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="140,*" Margin="0,3">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding Combination}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="#E8EDF5" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Description}"
+                           FontSize="12"
+                           Foreground="#9AA4B2" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
     </Border>
 
-    <TextBlock Grid.Row="3"
-               VerticalAlignment="Bottom"
+    <TextBlock Grid.Row="4"
                Text="QuickKeyPress desktop prototype"
                FontSize="12"
                Foreground="#5C6675" />
   </Grid>
-
 </Window>

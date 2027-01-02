@@ -1,0 +1,72 @@
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using QuickKeyPress.App.Services;
+using QuickKeyPress.App.ViewModels;
+using QuickKeyPress.App.Views;
+
+namespace QuickKeyPress.App.Tests;
+
+/// <summary>
+/// Renders the real windows and writes the images used in the pull requests.
+/// Run <c>dotnet test</c> and look in <c>artifacts/screenshots</c>.
+/// </summary>
+public class ScreenshotTests
+{
+    [AvaloniaFact]
+    public void Captures_panel_and_main_window_screenshots()
+    {
+        var directory = Path.Combine(RepositoryRoot(), "artifacts", "screenshots");
+        Directory.CreateDirectory(directory);
+
+        var viewModel = new MainWindowViewModel(new SampleShortcutProvider());
+
+        var mainWindow = new MainWindow { DataContext = viewModel };
+        mainWindow.Show();
+        Dispatcher.UIThread.RunJobs();
+        using (var frame = mainWindow.CaptureRenderedFrame())
+        {
+            Assert.NotNull(frame);
+            SavePng(frame!, Path.Combine(directory, "main-window.png"));
+        }
+
+        mainWindow.Close();
+
+        foreach (var opacity in new[] { 1.0, 0.55 })
+        {
+            var panel = new FloatingPanelWindow { DataContext = viewModel.Panel };
+            panel.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            viewModel.Panel.PanelOpacity = opacity;
+            Dispatcher.UIThread.RunJobs();
+
+            using var frame = panel.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            var name = $"floating-panel-opacity-{(int)Math.Round(opacity * 100)}.png";
+            SavePng(frame!, Path.Combine(directory, name));
+
+            panel.Close();
+        }
+
+        Assert.True(File.Exists(Path.Combine(directory, "main-window.png")));
+        Assert.True(File.Exists(Path.Combine(directory, "floating-panel-opacity-100.png")));
+        Assert.True(File.Exists(Path.Combine(directory, "floating-panel-opacity-55.png")));
+    }
+
+    private static void SavePng(Avalonia.Media.Imaging.WriteableBitmap bitmap, string path)
+        => bitmap.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+
+    private static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null
+               && !File.Exists(Path.Combine(directory.FullName, "QuickKeyPress.slnx"))
+               && !File.Exists(Path.Combine(directory.FullName, "QuickKeyPress.sln")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? AppContext.BaseDirectory;
+    }
+}
