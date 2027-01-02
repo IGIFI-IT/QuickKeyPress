@@ -13,9 +13,9 @@ public class FloatingPanelViewModelTests
     {
         var viewModel = CreateViewModel();
 
-        Assert.Equal(4, viewModel.Shortcuts.Count);
+        Assert.Equal(12, viewModel.Shortcuts.Count);
         Assert.Equal("Google Chrome", viewModel.Application);
-        Assert.Equal("4 shortcuts", viewModel.ShortcutCountText);
+        Assert.Equal("12 shortcuts", viewModel.ShortcutCountText);
         Assert.True(viewModel.HasShortcuts);
     }
 
