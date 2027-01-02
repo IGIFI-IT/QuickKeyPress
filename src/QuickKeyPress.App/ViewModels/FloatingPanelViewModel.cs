@@ -22,13 +22,16 @@ public sealed class FloatingPanelViewModel : ObservableObject
     private double _panelOpacity = 0.92;
     private bool _isPinned;
 
-    public FloatingPanelViewModel(IShortcutProvider shortcutProvider, string application, FavouritesService? favourites = null)
+    public FloatingPanelViewModel(IShortcutProvider shortcutProvider, string application, string platform, FavouritesService? favourites = null)
     {
         ArgumentNullException.ThrowIfNull(shortcutProvider);
 
         Application = application;
+        Platform = platform;
         _favourites = favourites;
         _shortcutProvider = shortcutProvider;
+        _favourites?.MigrateLegacyFavourites(Enum.GetValues<ShortcutContext>()
+            .SelectMany(context => _shortcutProvider.GetShortcutsFor(Application, Platform, context)));
         _allItems = BuildItems();
 
         Shortcuts = new ObservableCollection<ShortcutItemViewModel>();
@@ -45,6 +48,9 @@ public sealed class FloatingPanelViewModel : ObservableObject
 
     /// <summary>The application the listed shortcuts belong to.</summary>
     public string Application { get; }
+
+    /// <summary>The platform the listed shortcuts apply to.</summary>
+    public string Platform { get; }
 
     /// <summary>Which shortcuts are relevant right now: the general set, or text editing.</summary>
     public ShortcutContext Context
@@ -82,13 +88,13 @@ public sealed class FloatingPanelViewModel : ObservableObject
     /// <summary>Builds the rows for the current context, favourites first, otherwise provider order.</summary>
     private List<ShortcutItemViewModel> BuildItems()
     {
-        var items = _shortcutProvider.GetShortcutsFor(Application, Context)
+        var items = _shortcutProvider.GetShortcutsFor(Application, Platform, Context)
             .Select(shortcut => new ShortcutItemViewModel(shortcut))
             .ToList();
 
         foreach (var item in items)
         {
-            item.IsFavourite = _favourites?.IsFavourite(item.Combination) ?? false;
+            item.IsFavourite = _favourites?.IsFavourite(item.Shortcut.Id, item.Combination) ?? false;
         }
 
         return items;
@@ -145,7 +151,7 @@ public sealed class FloatingPanelViewModel : ObservableObject
     public void ToggleFavourite(ShortcutItemViewModel item)
     {
         item.IsFavourite = !item.IsFavourite;
-        _favourites?.SetFavourite(item.Combination, item.IsFavourite);
+        _favourites?.SetFavourite(item.Shortcut.Id, item.Combination, item.IsFavourite);
         ApplyOrdering();
     }
 
