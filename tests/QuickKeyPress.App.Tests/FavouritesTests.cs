@@ -35,9 +35,10 @@ public class FavouritesTests : IDisposable
     {
         var viewModel = CreateViewModel(out _);
 
+        Assert.Equal(12, viewModel.Shortcuts.Count);
         Assert.Equal(
             ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + S"],
-            viewModel.Shortcuts.Select(shortcut => shortcut.Combination));
+            viewModel.Shortcuts.Take(4).Select(shortcut => shortcut.Combination));
     }
 
     [Fact]
@@ -64,7 +65,7 @@ public class FavouritesTests : IDisposable
 
         Assert.Equal(
             ["Ctrl + C", "Ctrl + Z", "Ctrl + V", "Ctrl + S"],
-            viewModel.Shortcuts.Select(shortcut => shortcut.Combination));
+            viewModel.Shortcuts.Take(4).Select(shortcut => shortcut.Combination));
     }
 
     [Fact]
@@ -79,7 +80,7 @@ public class FavouritesTests : IDisposable
         Assert.False(copy.IsFavourite);
         Assert.Equal(
             ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + S"],
-            viewModel.Shortcuts.Select(shortcut => shortcut.Combination));
+            viewModel.Shortcuts.Take(4).Select(shortcut => shortcut.Combination));
     }
 
     [Fact]
