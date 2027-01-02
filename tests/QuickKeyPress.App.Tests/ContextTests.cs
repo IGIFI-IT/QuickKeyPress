@@ -28,7 +28,7 @@ public class ContextTests : IDisposable
     {
         var settings = _store.Load();
         favourites = new FavouritesService(_store, settings);
-        return new FloatingPanelViewModel(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, favourites);
+        return new FloatingPanelViewModel(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform, favourites);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class ContextTests : IDisposable
 
         Assert.Equal(ShortcutContext.General, viewModel.Context);
         Assert.Equal("Google Chrome", viewModel.ContextLabel);
-        Assert.Equal(4, viewModel.Shortcuts.Count);
+        Assert.Equal(12, viewModel.Shortcuts.Count);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class ContextTests : IDisposable
         viewModel.SetContext(ShortcutContext.TextEditing);
         viewModel.SetContext(ShortcutContext.General);
 
-        Assert.Equal(4, viewModel.Shortcuts.Count);
+        Assert.Equal(12, viewModel.Shortcuts.Count);
         Assert.Equal("Ctrl + C", viewModel.Shortcuts[0].Combination);
     }
 

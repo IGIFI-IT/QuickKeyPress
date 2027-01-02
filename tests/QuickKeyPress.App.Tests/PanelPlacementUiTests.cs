@@ -38,7 +38,8 @@ public class PanelPlacementUiTests : IDisposable
         var placement = new PanelPlacementCoordinator(_store, settings);
         var viewModel = new FloatingPanelViewModel(
             new SampleShortcutProvider(),
-            SampleShortcutProvider.SampleApplication);
+            SampleShortcutProvider.SampleApplication,
+            SampleShortcutProvider.SamplePlatform);
 
         var window = new FloatingPanelWindow
         {

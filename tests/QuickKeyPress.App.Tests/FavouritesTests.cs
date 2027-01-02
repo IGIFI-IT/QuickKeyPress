@@ -1,3 +1,4 @@
+using QuickKeyPress.App.Models;
 using QuickKeyPress.App.Services;
 using QuickKeyPress.App.Settings;
 using QuickKeyPress.App.ViewModels;
@@ -27,7 +28,7 @@ public class FavouritesTests : IDisposable
     {
         var settings = _store.Load();
         favourites = new FavouritesService(_store, settings);
-        return new FloatingPanelViewModel(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, favourites);
+        return new FloatingPanelViewModel(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform, favourites);
     }
 
     [Fact]
@@ -35,9 +36,10 @@ public class FavouritesTests : IDisposable
     {
         var viewModel = CreateViewModel(out _);
 
+        Assert.Equal(12, viewModel.Shortcuts.Count);
         Assert.Equal(
             ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + S"],
-            viewModel.Shortcuts.Select(shortcut => shortcut.Combination));
+            viewModel.Shortcuts.Take(4).Select(shortcut => shortcut.Combination));
     }
 
     [Fact]
@@ -64,7 +66,7 @@ public class FavouritesTests : IDisposable
 
         Assert.Equal(
             ["Ctrl + C", "Ctrl + Z", "Ctrl + V", "Ctrl + S"],
-            viewModel.Shortcuts.Select(shortcut => shortcut.Combination));
+            viewModel.Shortcuts.Take(4).Select(shortcut => shortcut.Combination));
     }
 
     [Fact]
@@ -79,7 +81,7 @@ public class FavouritesTests : IDisposable
         Assert.False(copy.IsFavourite);
         Assert.Equal(
             ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + S"],
-            viewModel.Shortcuts.Select(shortcut => shortcut.Combination));
+            viewModel.Shortcuts.Take(4).Select(shortcut => shortcut.Combination));
     }
 
     [Fact]
@@ -92,6 +94,54 @@ public class FavouritesTests : IDisposable
 
         Assert.Equal("Ctrl + V", restarted.Shortcuts[0].Combination);
         Assert.True(restarted.Shortcuts[0].IsFavourite);
+    }
+
+    [Fact]
+    public void Core_shortcut_favourites_are_saved_by_id()
+    {
+        var viewModel = CreateViewModel(out _);
+        viewModel.ToggleFavourite(viewModel.Shortcuts.Single(shortcut => shortcut.Combination == "Ctrl + V"));
+
+        var loaded = _store.Load();
+
+        Assert.Contains("chrome.windows.paste", loaded.FavouriteShortcutIds);
+        Assert.DoesNotContain("Ctrl + V", loaded.FavouriteShortcuts);
+    }
+
+    [Fact]
+    public void Legacy_favourites_migrate_only_when_one_core_id_matches()
+    {
+        var settings = _store.Load();
+        settings.FavouriteShortcuts.AddRange(["Ctrl + C", "Ctrl + S"]);
+        _store.Save(settings);
+
+        var viewModel = CreateViewModel(out _);
+        var migrated = _store.Load();
+
+        Assert.Contains("chrome.windows.copy", migrated.FavouriteShortcutIds);
+        Assert.DoesNotContain("Ctrl + C", migrated.FavouriteShortcuts);
+        Assert.Contains("Ctrl + S", migrated.FavouriteShortcuts);
+        Assert.True(viewModel.Shortcuts.Single(shortcut => shortcut.Combination == "Ctrl + C").IsFavourite);
+        Assert.True(viewModel.Shortcuts.Single(shortcut => shortcut.Combination == "Ctrl + S").IsFavourite);
+    }
+
+    [Fact]
+    public void Ambiguous_legacy_favourite_is_retained_without_guessing_an_id()
+    {
+        var settings = _store.Load();
+        settings.FavouriteShortcuts.Add("Ctrl + P");
+        _store.Save(settings);
+        var favourites = new FavouritesService(_store, settings);
+        var shortcuts = new[]
+        {
+            new Shortcut("app-a.windows.print", "App A", "Windows", "Pages", "Ctrl + P", "Print"),
+            new Shortcut("app-b.windows.print", "App B", "Windows", "Pages", "Ctrl + P", "Print")
+        };
+
+        favourites.MigrateLegacyFavourites(shortcuts);
+
+        Assert.Equal(["Ctrl + P"], settings.FavouriteShortcuts);
+        Assert.Empty(settings.FavouriteShortcutIds);
     }
 
     [Fact]

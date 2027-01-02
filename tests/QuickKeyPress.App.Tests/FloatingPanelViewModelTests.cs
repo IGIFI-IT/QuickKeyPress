@@ -6,16 +6,16 @@ namespace QuickKeyPress.App.Tests;
 public class FloatingPanelViewModelTests
 {
     private static FloatingPanelViewModel CreateViewModel()
-        => new(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication);
+        => new(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform);
 
     [Fact]
     public void Lists_the_shortcuts_it_gets_from_the_provider()
     {
         var viewModel = CreateViewModel();
 
-        Assert.Equal(4, viewModel.Shortcuts.Count);
+        Assert.Equal(12, viewModel.Shortcuts.Count);
         Assert.Equal("Google Chrome", viewModel.Application);
-        Assert.Equal("4 shortcuts", viewModel.ShortcutCountText);
+        Assert.Equal("12 shortcuts", viewModel.ShortcutCountText);
         Assert.True(viewModel.HasShortcuts);
     }
 

@@ -20,7 +20,7 @@ public class FloatingPanelWindowTests
 {
     private static FloatingPanelWindow ShowPanel(out FloatingPanelViewModel viewModel, double opacity = 0.92)
     {
-        viewModel = new FloatingPanelViewModel(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication)
+        viewModel = new FloatingPanelViewModel(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform)
         {
             PanelOpacity = opacity
         };

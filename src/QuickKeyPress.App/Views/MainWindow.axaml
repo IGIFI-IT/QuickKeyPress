@@ -4,10 +4,34 @@
         x:Class="QuickKeyPress.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="QuickKeyPress"
-        Width="680" Height="520"
-        MinWidth="560" MinHeight="440"
+        Width="1040" Height="700"
+        MinWidth="860" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Background="#12141A">
+
+  <Window.Resources>
+    <DataTemplate x:Key="ShortcutRowTemplate" x:DataType="vm:ShortcutItemViewModel">
+      <Border CornerRadius="10" Padding="12,9" Margin="0,0,0,8"
+              Background="#1B1F27" BorderBrush="#262C36" BorderThickness="1">
+        <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+          <Border Grid.Column="0" CornerRadius="7" Padding="9,6" MinWidth="104" Background="#292E38">
+            <TextBlock Text="{Binding Combination}" FontSize="12" FontWeight="SemiBold"
+                       Foreground="#E8EDF5" HorizontalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Text="{Binding Description}" FontSize="13" Foreground="#F5F7FA" />
+            <TextBlock Text="{Binding Category}" FontSize="11" Foreground="#8490A0" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="starButton"
+                  Content="{Binding FavouriteGlyph}"
+                  ToolTip.Tip="{Binding FavouriteTooltip}"
+                  AutomationProperties.Name="{Binding FavouriteTooltip}"
+                  Command="{Binding $parent[ItemsControl].DataContext.ToggleFavouriteCommand}"
+                  CommandParameter="{Binding}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
 
   <Window.Styles>
     <Style Selector="TextBlock.sectionTitle">
@@ -20,104 +44,288 @@
       <Setter Property="Foreground" Value="#9AA4B2" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style Selector="Button.navItem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="#A8B1BE" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="14,11" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Margin" Value="0,2" />
+    </Style>
+    <Style Selector="Button.navItem:pointerover">
+      <Setter Property="Background" Value="#202630" />
+      <Setter Property="Foreground" Value="#F5F7FA" />
+    </Style>
+    <Style Selector="Button.navItem.active">
+      <Setter Property="Background" Value="#203667" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.primaryButton">
+      <Setter Property="Background" Value="#2E6BFF" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="16,9" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.secondaryButton">
+      <Setter Property="Background" Value="#252B35" />
+      <Setter Property="Foreground" Value="#E8EDF5" />
+      <Setter Property="BorderBrush" Value="#343C49" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="13,8" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.starButton">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="#F2C14E" />
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.surfaceCard">
+      <Setter Property="Background" Value="#1B1F27" />
+      <Setter Property="BorderBrush" Value="#262C36" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="18" />
+    </Style>
+    <Style Selector="TextBox.searchBox">
+      <Setter Property="Background" Value="#1B1F27" />
+      <Setter Property="Foreground" Value="#F5F7FA" />
+      <Setter Property="BorderBrush" Value="#343C49" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
   </Window.Styles>
 
-  <Grid Margin="32" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+  <Grid ColumnDefinitions="220,*">
+    <Border Grid.Column="0" Background="#171A21" BorderBrush="#252A34" BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,22,16,26" Spacing="11">
+          <Border Width="38" Height="38" CornerRadius="11" Background="#2E6BFF">
+            <TextBlock Text="QK" FontSize="13" FontWeight="Bold" Foreground="White"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="QuickKeyPress" FontSize="15" FontWeight="SemiBold" Foreground="#F5F7FA" />
+            <TextBlock Text="DESKTOP PROTOTYPE" FontSize="9" FontWeight="SemiBold" Foreground="#737F8F" />
+          </StackPanel>
+        </StackPanel>
 
-    <StackPanel Grid.Row="0" Spacing="6">
-      <TextBlock Text="QuickKeyPress" FontSize="30" FontWeight="SemiBold" Foreground="#F5F7FA" />
-      <TextBlock Classes="body"
-                 Text="Keyboard shortcuts for the application you are using, one keystroke away." />
-    </StackPanel>
+        <TextBlock Grid.Row="1" Text="WORKSPACE" Margin="20,0,0,8" FontSize="10"
+                   FontWeight="SemiBold" Foreground="#687485" />
+        <StackPanel Grid.Row="2" Margin="10,0">
+          <Button Classes="navItem" Classes.active="{Binding IsHome}" Content="⌂   Home"
+                  Command="{Binding NavigateCommand}" CommandParameter="Home" />
+          <Button Classes="navItem" Classes.active="{Binding IsSearch}" Content="⌕   Search"
+                  Command="{Binding NavigateCommand}" CommandParameter="Search" />
+          <Button Classes="navItem" Classes.active="{Binding IsFavorites}" Content="★   Favorites"
+                  Command="{Binding NavigateCommand}" CommandParameter="Favorites" />
+          <Button Classes="navItem" Classes.active="{Binding IsCategories}" Content="▦   Categories"
+                  Command="{Binding NavigateCommand}" CommandParameter="Categories" />
+          <Button Classes="navItem" Classes.active="{Binding IsSettings}" Content="⚙   Settings"
+                  Command="{Binding NavigateCommand}" CommandParameter="Settings" />
+        </StackPanel>
 
-    <Border Grid.Row="1"
-            Margin="0,24,0,0"
-            Padding="18"
-            CornerRadius="12"
-            Background="#1B1F27"
-            BorderBrush="#262C36"
-            BorderThickness="1">
-      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-        <TextBlock Grid.Row="0" Grid.Column="0" Classes="sectionTitle" Text="Floating shortcut panel" />
-        <TextBlock Grid.Row="1"
-                   Grid.Column="0"
-                   Margin="0,6,16,0"
-                   Classes="body"
-                   Text="A borderless panel that stays on top of other windows. Drag its header to move it, and use its transparency slider to make it see-through." />
-        <Button Grid.Row="0"
-                Grid.RowSpan="3"
-                Grid.Column="1"
-                x:Name="OpenPanelButton"
-                VerticalAlignment="Center"
-                Padding="16,9"
-                CornerRadius="8"
-                Background="#2E6BFF"
-                Foreground="White"
-                FontWeight="SemiBold"
-                Content="Open panel"
-                Click="OnOpenPanelClick" />
-        <TextBlock Grid.Row="2"
-                   Grid.Column="0"
-                   Margin="0,10,0,0"
-                   Classes="body"
-                   FontSize="12"
-                   Text="{Binding DataSourceNote}" />
+        <Border Grid.Row="3" Margin="14,12,14,16" Padding="13" CornerRadius="11"
+                Background="#1E232C" BorderBrush="#2A303A" BorderThickness="1">
+          <StackPanel Spacing="6">
+            <TextBlock Text="SAMPLE LIBRARY" FontSize="9" FontWeight="SemiBold" Foreground="#788496" />
+            <TextBlock Text="{Binding ShortcutCountText}" FontSize="13" FontWeight="SemiBold" Foreground="#F5F7FA" />
+            <TextBlock Text="{Binding Application}" FontSize="11" Foreground="#8F9AAA" />
+          </StackPanel>
+        </Border>
       </Grid>
     </Border>
 
-    <Border Grid.Row="2"
-            Margin="0,16,0,0"
-            Padding="18"
-            CornerRadius="12"
-            Background="#1B1F27"
-            BorderBrush="#262C36"
-            BorderThickness="1">
-      <StackPanel Spacing="8">
-        <TextBlock Classes="sectionTitle" Text="Hold Ctrl to show the panel" />
-        <CheckBox x:Name="HoldCtrlCheckBox"
-                  IsChecked="{Binding ShowPanelWhileCtrlHeld, Mode=TwoWay}"
-                  IsEnabled="{Binding HoldKeySupported}"
-                  Content="Show the panel while Ctrl is held, at its pinned spot" />
-        <TextBlock Classes="body" FontSize="12" Text="{Binding HoldKeyStatus}" />
-        <TextBox x:Name="ContextTextBox"
-                 Margin="0,6,0,0"
-                 PlaceholderText="Click here and type: the panel switches to the text-editing shortcuts" />
-      </StackPanel>
-    </Border>
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Border Grid.Row="0" Padding="30,22" Background="#12141A" BorderBrush="#252A34" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+            <TextBlock Text="{Binding PageTitle}" FontSize="23" FontWeight="SemiBold" Foreground="#F5F7FA" />
+            <TextBlock Text="{Binding PageSubtitle}" FontSize="12" Foreground="#929CAB" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="primaryButton" VerticalAlignment="Center"
+                  Content="Open shortcut panel" Click="OnOpenPanelClick" />
+        </Grid>
+      </Border>
 
-    <Border Grid.Row="3"
-            Margin="0,16,0,0"
-            Padding="18"
-            CornerRadius="12"
-            Background="#1B1F27"
-            BorderBrush="#262C36"
-            BorderThickness="1">
-      <StackPanel Spacing="10">
-        <TextBlock Classes="sectionTitle" Text="Sample shortcuts" />
-        <TextBlock Classes="body" FontSize="12" Text="{Binding Application}" />
-        <ItemsControl ItemsSource="{Binding Preview}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Grid ColumnDefinitions="140,*" Margin="0,3">
-                <TextBlock Grid.Column="0"
-                           Text="{Binding Combination}"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="#E8EDF5" />
-                <TextBlock Grid.Column="1"
-                           Text="{Binding Description}"
-                           FontSize="12"
-                           Foreground="#9AA4B2" />
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="30,26" VerticalAlignment="Top">
+          <!-- Home -->
+          <StackPanel IsVisible="{Binding IsHome}" Spacing="18">
+            <Border Classes="surfaceCard" Padding="24" Background="#1B2432" BorderBrush="#28364A">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="9" VerticalAlignment="Center">
+                  <TextBlock Text="Find the right shortcut, faster." FontSize="21" FontWeight="SemiBold" Foreground="#F5F7FA" />
+                  <TextBlock Classes="body" Text="Search the sample library, save your favorites, and open the floating panel when you need a quick reminder." />
+                  <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                    <Button Classes="primaryButton" Content="Browse shortcuts" Command="{Binding BrowseShortcutsCommand}" />
+                    <Button Classes="secondaryButton" Content="Explore categories" Command="{Binding NavigateCommand}" CommandParameter="Categories" />
+                  </StackPanel>
+                </StackPanel>
+                <Border Grid.Column="1" Width="80" Height="80" CornerRadius="22" Background="#203667" Margin="18,0,0,0">
+                  <TextBlock Text="Ctrl" FontSize="22" FontWeight="SemiBold" Foreground="#86A9FF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
               </Grid>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
-    </Border>
+            </Border>
 
-    <TextBlock Grid.Row="5"
-               Text="QuickKeyPress desktop prototype"
-               FontSize="12"
-               Foreground="#5C6675" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+              <Border Grid.Column="0" Classes="surfaceCard" Padding="16">
+                <StackPanel Spacing="5"><TextBlock Text="SHORTCUTS" FontSize="10" FontWeight="SemiBold" Foreground="#8490A0"/><TextBlock Text="{Binding ShortcutCount}" FontSize="24" FontWeight="SemiBold" Foreground="#F5F7FA"/><TextBlock Text="in the sample library" FontSize="11" Foreground="#8F9AAA"/></StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="surfaceCard" Padding="16">
+                <StackPanel Spacing="5"><TextBlock Text="FAVORITES" FontSize="10" FontWeight="SemiBold" Foreground="#8490A0"/><TextBlock Text="{Binding FavouriteCount}" FontSize="24" FontWeight="SemiBold" Foreground="#F2C14E"/><TextBlock Text="saved on this device" FontSize="11" Foreground="#8F9AAA"/></StackPanel>
+              </Border>
+              <Border Grid.Column="2" Classes="surfaceCard" Padding="16">
+                <StackPanel Spacing="5"><TextBlock Text="CATEGORIES" FontSize="10" FontWeight="SemiBold" Foreground="#8490A0"/><TextBlock Text="{Binding CategoryCount}" FontSize="24" FontWeight="SemiBold" Foreground="#F5F7FA"/><TextBlock Text="to browse" FontSize="11" Foreground="#8F9AAA"/></StackPanel>
+              </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="1.2*,*" ColumnSpacing="14">
+              <Border Grid.Column="0" Classes="surfaceCard">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3"><TextBlock Classes="sectionTitle" Text="Shortcuts to get started"/><TextBlock Classes="body" FontSize="11" Text="A few from your current sample library."/></StackPanel>
+                    <Button Grid.Column="1" Classes="secondaryButton" Content="See all" Command="{Binding BrowseShortcutsCommand}" VerticalAlignment="Center" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding TopShortcuts}" ItemTemplate="{StaticResource ShortcutRowTemplate}" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="surfaceCard">
+                <StackPanel Spacing="11">
+                  <TextBlock Classes="sectionTitle" Text="Floating panel" />
+                  <TextBlock Classes="body" Text="Keep shortcuts nearby while you work. The panel can be moved and pinned; hold Ctrl to show it while you work in another app." />
+                  <Border CornerRadius="9" Padding="11" Background="#202630">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{Binding HoldKeyStatus}" FontSize="11" Foreground="#ABB5C3" TextWrapping="Wrap" />
+                      <TextBlock Text="Your panel settings stay on this device." FontSize="10" Foreground="#798597" />
+                    </StackPanel>
+                  </Border>
+                  <Button Classes="secondaryButton" Content="Open panel" Click="OnOpenPanelClick" HorizontalAlignment="Left" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </StackPanel>
+
+          <!-- Search -->
+          <StackPanel IsVisible="{Binding IsSearch}" Spacing="16">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <TextBox Grid.Column="0" Classes="searchBox" Text="{Binding SearchQuery, Mode=TwoWay}"
+                       PlaceholderText="Search by shortcut, action, category, or app…" />
+              <Button Grid.Column="1" Classes="secondaryButton" Content="Clear category filter"
+                      IsVisible="{Binding IsCategoryFiltered}" Command="{Binding ClearCategoryFilterCommand}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,2">
+              <TextBlock Text="{Binding SearchScopeText}" FontSize="11" Foreground="#8490A0" />
+              <TextBlock Grid.Column="1" Text="{Binding SearchResultCountText}" FontSize="11" Foreground="#8490A0" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding SearchResults}" ItemTemplate="{StaticResource ShortcutRowTemplate}" />
+            <Border IsVisible="{Binding ShowEmptySearchResults}"
+                    Classes="surfaceCard" Padding="24">
+              <StackPanel Spacing="7"><TextBlock Text="No matches yet" FontSize="16" FontWeight="SemiBold" Foreground="#F5F7FA"/><TextBlock Text="{Binding EmptySearchText}" Classes="body"/></StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Favorites -->
+          <StackPanel IsVisible="{Binding IsFavorites}" Spacing="14">
+            <Border IsVisible="{Binding HasFavourites}" Classes="surfaceCard" Padding="14">
+              <TextBlock Text="Favorites are saved separately in your user settings." FontSize="12" Foreground="#A0AABA" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding FavouriteShortcuts}" ItemTemplate="{StaticResource ShortcutRowTemplate}" />
+            <Border IsVisible="{Binding ShowEmptyFavourites}" Classes="surfaceCard" Padding="24">
+              <StackPanel Spacing="8">
+                <TextBlock Text="No favorites yet" FontSize="17" FontWeight="SemiBold" Foreground="#F5F7FA" />
+                <TextBlock Text="Star a shortcut in Search or Categories and it will show up here." Classes="body" />
+                <Button Classes="primaryButton" Content="Find shortcuts" Command="{Binding BrowseShortcutsCommand}" HorizontalAlignment="Left" Margin="0,5,0,0" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Categories -->
+          <StackPanel IsVisible="{Binding IsCategories}" Spacing="14">
+            <TextBlock Classes="body" Text="Choose a category to see the shortcuts in it." />
+            <ItemsControl ItemsSource="{Binding Categories}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CategoryCardViewModel">
+                  <Border Classes="surfaceCard" Padding="18" Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                      <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Foreground="#F5F7FA" />
+                        <TextBlock Text="{Binding CountLabel}" FontSize="11" Foreground="#8793A3" />
+                      </StackPanel>
+                      <Button Grid.Row="0" Grid.Column="1" Classes="secondaryButton" Content="Browse category"
+                              Command="{Binding $parent[Window].DataContext.OpenCategoryCommand}" CommandParameter="{Binding}" VerticalAlignment="Center" />
+                      <ItemsControl Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,14,0,0" ItemsSource="{Binding PreviewItems}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ShortcutItemViewModel">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,4">
+                              <Border CornerRadius="6" Padding="8,4" MinWidth="96" Background="#292E38">
+                                <TextBlock Text="{Binding Combination}" FontSize="11" FontWeight="SemiBold" Foreground="#E8EDF5" HorizontalAlignment="Center" />
+                              </Border>
+                              <TextBlock Grid.Column="1" Text="{Binding Description}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="#ABB5C3" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Settings -->
+          <StackPanel IsVisible="{Binding IsSettings}" Spacing="14">
+            <Border Classes="surfaceCard">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="sectionTitle" Text="Panel behavior" />
+                <CheckBox IsChecked="{Binding ShowPanelWhileCtrlHeld, Mode=TwoWay}"
+                          IsEnabled="{Binding HoldKeySupported}"
+                          Content="Show the panel while Ctrl is held" />
+                <TextBlock Classes="body" FontSize="12" Text="{Binding HoldKeyStatus}" />
+                <Button Classes="secondaryButton" Content="Open shortcut panel" Click="OnOpenPanelClick" HorizontalAlignment="Left" />
+              </StackPanel>
+            </Border>
+            <Border Classes="surfaceCard">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="sectionTitle" Text="Current sample library" />
+                <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                  <TextBlock Grid.Row="0" Text="Application" FontSize="12" Foreground="#8793A3" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Application}" FontSize="12" Foreground="#F5F7FA" />
+                  <TextBlock Grid.Row="1" Text="Platform" FontSize="12" Foreground="#8793A3" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Platform}" FontSize="12" Foreground="#F5F7FA" />
+                  <TextBlock Grid.Row="2" Text="Data source" FontSize="12" Foreground="#8793A3" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="Temporary sample data" FontSize="12" Foreground="#F5F7FA" />
+                </Grid>
+                <TextBlock Text="{Binding DataSourceNote}" Classes="body" FontSize="12" />
+              </StackPanel>
+            </Border>
+            <Border Classes="surfaceCard">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="sectionTitle" Text="Try text-field shortcuts" />
+                <TextBlock Classes="body" Text="Focus this box to preview the text-editing shortcuts in the floating panel." />
+                <TextBox x:Name="ContextTextBox" PlaceholderText="Click here and type…" />
+              </StackPanel>
+            </Border>
+            <Border Classes="surfaceCard">
+              <StackPanel Spacing="5">
+                <TextBlock Classes="sectionTitle" Text="About this prototype" />
+                <TextBlock Classes="body" Text="QuickKeyPress is a desktop prototype. Real shortcut data and additional Core features can be added in follow-up work." />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </Grid>
   </Grid>
 </Window>
