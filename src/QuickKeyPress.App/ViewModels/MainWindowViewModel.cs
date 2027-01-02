@@ -23,7 +23,7 @@ public sealed class MainWindowViewModel : ObservableObject
         _store = services.Store;
         _settings = services.Settings;
 
-        Panel = new FloatingPanelViewModel(services.Shortcuts, SampleShortcutProvider.SampleApplication, services.Favourites);
+        Panel = new FloatingPanelViewModel(services.Shortcuts, SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform, services.Favourites);
         _shortcuts = Panel.Shortcuts.ToList();
         services.Favourites.Changed += OnFavouritesChanged;
 
@@ -229,7 +229,7 @@ public sealed class MainWindowViewModel : ObservableObject
     {
         foreach (var item in _shortcuts)
         {
-            item.IsFavourite = Services.Favourites.IsFavourite(item.Combination);
+            item.IsFavourite = Services.Favourites.IsFavourite(item.Shortcut.Id, item.Combination);
         }
 
         RefreshCollections();
