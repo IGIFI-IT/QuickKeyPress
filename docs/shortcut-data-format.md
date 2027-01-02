@@ -1,6 +1,6 @@
 # Shortcut data format (Issue #3)
 
-Status: proposed. Waiting for the Research Specialist to confirm.
+Status: proposed. Waiting for the Desktop Developer to confirm the integration points and the Research Specialist to confirm the shortcut data matches this format.
 
 Shortcut data is a UTF-8 JSON array. Every field is a required string.
 
