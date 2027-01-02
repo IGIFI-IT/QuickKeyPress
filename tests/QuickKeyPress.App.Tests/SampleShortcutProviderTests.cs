@@ -8,7 +8,7 @@ public class SampleShortcutProviderTests
     [Fact]
     public void Returns_twelve_prototype_shortcuts_across_four_categories()
     {
-        var shortcuts = new SampleShortcutProvider().GetShortcutsFor(SampleShortcutProvider.SampleApplication, ShortcutContext.General);
+        var shortcuts = new SampleShortcutProvider().GetShortcutsFor(SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform, ShortcutContext.General);
 
         Assert.Equal(12, shortcuts.Count);
         Assert.Equal(
@@ -24,7 +24,7 @@ public class SampleShortcutProviderTests
     public void The_text_editing_context_has_its_own_set()
     {
         var shortcuts = new SampleShortcutProvider()
-            .GetShortcutsFor(SampleShortcutProvider.SampleApplication, ShortcutContext.TextEditing);
+            .GetShortcutsFor(SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform, ShortcutContext.TextEditing);
 
         Assert.Equal(
             ["Ctrl + X", "Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + A", "Delete"],
@@ -34,9 +34,35 @@ public class SampleShortcutProviderTests
     }
 
     [Fact]
+    public void Filters_by_application_and_platform()
+    {
+        var provider = new SampleShortcutProvider();
+
+        Assert.Empty(provider.GetShortcutsFor("Visual Studio Code", SampleShortcutProvider.SamplePlatform, ShortcutContext.General));
+        Assert.Empty(provider.GetShortcutsFor(SampleShortcutProvider.SampleApplication, "macOS", ShortcutContext.General));
+    }
+
+    [Fact]
+    public void Core_shortcuts_use_the_verified_stable_ids_and_prototype_only_items_have_none()
+    {
+        var shortcuts = new SampleShortcutProvider().GetShortcutsFor(SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform, ShortcutContext.General);
+
+        Assert.Equal("chrome.windows.copy", shortcuts.Single(shortcut => shortcut.Combination == "Ctrl + C").Id);
+        Assert.Equal("chrome.windows.paste", shortcuts.Single(shortcut => shortcut.Combination == "Ctrl + V").Id);
+        Assert.Null(shortcuts.Single(shortcut => shortcut.Combination == "Ctrl + S").Id);
+        Assert.Null(shortcuts.Single(shortcut => shortcut.Combination == "Ctrl + Z").Id);
+    }
+
+    [Fact]
+    public void Returns_no_shortcuts_for_a_different_platform()
+    {
+        Assert.Empty(new SampleShortcutProvider().GetShortcutsFor(SampleShortcutProvider.SampleApplication, "Linux", ShortcutContext.General));
+    }
+
+    [Fact]
     public void Every_shortcut_carries_the_agreed_data_fields()
     {
-        var shortcuts = new SampleShortcutProvider().GetShortcutsFor(SampleShortcutProvider.SampleApplication, ShortcutContext.General);
+        var shortcuts = new SampleShortcutProvider().GetShortcutsFor(SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform, ShortcutContext.General);
 
         Assert.All(shortcuts, shortcut =>
         {
