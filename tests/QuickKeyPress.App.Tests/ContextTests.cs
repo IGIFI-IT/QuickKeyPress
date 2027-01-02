@@ -28,7 +28,7 @@ public class ContextTests : IDisposable
     {
         var settings = _store.Load();
         favourites = new FavouritesService(_store, settings);
-        return new FloatingPanelViewModel(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, favourites);
+        return new FloatingPanelViewModel(new SampleShortcutProvider(), SampleShortcutProvider.SampleApplication, SampleShortcutProvider.SamplePlatform, favourites);
     }
 
     [Fact]
