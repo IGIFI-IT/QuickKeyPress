@@ -38,6 +38,29 @@
     <Style Selector="Button.panelIcon:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#26FFFFFF" />
     </Style>
+    <Style Selector="Button.pinButton">
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="#33FFFFFF" />
+      <Setter Property="Foreground" Value="#E8EDF5" />
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.starButton">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="#F2C14E" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
     <Style Selector="Slider.panelOpacity">
       <Setter Property="Height" Value="20" />
       <Setter Property="MinHeight" Value="20" />
@@ -59,7 +82,7 @@
               Background="Transparent"
               Padding="14,12,10,8"
               Cursor="SizeAll">
-        <Grid ColumnDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
           <Border Grid.Column="0"
                   Width="34" Height="34"
                   CornerRadius="10"
@@ -77,12 +100,18 @@
                        FontSize="14"
                        FontWeight="SemiBold"
                        Foreground="{StaticResource PrimaryTextBrush}" />
-            <TextBlock Text="{Binding Application}"
+            <TextBlock Text="{Binding ContextLabel}"
                        FontSize="11"
                        Foreground="{StaticResource SecondaryTextBrush}" />
           </StackPanel>
 
           <Button Grid.Column="2"
+                  Classes="pinButton"
+                  Content="{Binding PinLabel}"
+                  ToolTip.Tip="{Binding PinTooltip}"
+                  Click="OnPinClick" />
+
+          <Button Grid.Column="3"
                   Classes="panelIcon"
                   Content="✕"
                   ToolTip.Tip="Close panel"
@@ -99,7 +128,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate>
             <Border CornerRadius="10" Padding="10,6" Margin="0,1">
-              <Grid ColumnDefinitions="Auto,*">
+              <Grid ColumnDefinitions="Auto,*,Auto">
                 <Border Grid.Column="0"
                         CornerRadius="6"
                         Padding="8,4"
@@ -117,6 +146,12 @@
                            Text="{Binding Description}"
                            FontSize="13"
                            Foreground="#C9D2DE" />
+                <Button Grid.Column="2"
+                        Classes="starButton"
+                        Content="{Binding FavouriteGlyph}"
+                        ToolTip.Tip="{Binding FavouriteTooltip}"
+                        Command="{Binding $parent[ItemsControl].DataContext.ToggleFavouriteCommand}"
+                        CommandParameter="{Binding}" />
               </Grid>
             </Border>
           </DataTemplate>

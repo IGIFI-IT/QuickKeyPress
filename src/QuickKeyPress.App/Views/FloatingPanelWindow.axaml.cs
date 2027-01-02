@@ -4,18 +4,20 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using QuickKeyPress.App.Controls;
+using QuickKeyPress.App.Placement;
+using QuickKeyPress.App.ViewModels;
 
 namespace QuickKeyPress.App.Views;
 
 /// <summary>
 /// The floating shortcut panel: a borderless, always-on-top window that can be dragged by its
-/// header and whose transparency is controlled by the slider in its footer.
+/// header, whose transparency is controlled by the slider in its footer, and whose position is
+/// remembered per screen.
 /// </summary>
 public partial class FloatingPanelWindow : Window
 {
-    private const int ScreenMargin = 24;
-
     private readonly PanelDragController _dragController;
+    private PanelPlacementCoordinator? _placement;
 
     public FloatingPanelWindow()
     {
@@ -26,33 +28,53 @@ public partial class FloatingPanelWindow : Window
         DragHandle.PointerPressed += OnDragHandlePointerPressed;
         DragHandle.PointerMoved += OnDragHandlePointerMoved;
         DragHandle.PointerReleased += OnDragHandlePointerReleased;
-        DragHandle.PointerCaptureLost += (_, _) => _dragController.End();
+        DragHandle.PointerCaptureLost += (_, _) => EndDrag();
     }
+
+    /// <summary>
+    /// Where the panel's position is remembered. Defaults to the application-wide coordinator;
+    /// tests set it directly.
+    /// </summary>
+    public PanelPlacementCoordinator? PlacementCoordinator
+    {
+        get => _placement ??= App.Services?.Placement;
+        set => _placement = value;
+    }
+
+    private PanelPlacementCoordinator? Placement => PlacementCoordinator;
 
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
 
-        // Wait for the first layout pass so the panel's height is known before placing it.
-        Dispatcher.UIThread.Post(MoveToDefaultPosition, DispatcherPriority.Loaded);
+        // Wait for the first layout pass so the panel's size is known before placing it.
+        Dispatcher.UIThread.Post(RestorePosition, DispatcherPriority.Loaded);
     }
 
-    private void MoveToDefaultPosition()
+    private void RestorePosition()
     {
-        var screen = Screens.Primary ?? Screens.All.FirstOrDefault();
-        if (screen is null)
+        var placement = Placement;
+        if (placement is null)
         {
             return;
         }
 
-        var area = screen.WorkingArea;
-        var scaling = screen.Scaling <= 0 ? 1.0 : screen.Scaling;
-        var widthPixels = (int)Math.Round(Width * scaling);
-        var heightPixels = (int)Math.Round((Bounds.Height > 0 ? Bounds.Height : 320) * scaling);
+        placement.RestorePosition(this);
+        if (DataContext is FloatingPanelViewModel viewModel)
+        {
+            viewModel.IsPinned = placement.IsPinned;
+        }
+    }
 
-        Position = new PixelPoint(
-            Math.Max(area.X, area.Right - widthPixels - ScreenMargin),
-            Math.Max(area.Y, area.Bottom - heightPixels - ScreenMargin));
+    private void EndDrag()
+    {
+        var wasDragging = _dragController.IsDragging;
+        _dragController.End();
+
+        if (wasDragging)
+        {
+            Placement?.SavePosition(this);
+        }
     }
 
     private void OnDragHandlePointerPressed(object? sender, PointerPressedEventArgs e)
@@ -72,8 +94,23 @@ public partial class FloatingPanelWindow : Window
 
     private void OnDragHandlePointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        _dragController.End();
+        EndDrag();
         e.Pointer.Capture(null);
+    }
+
+    private void OnPinClick(object? sender, RoutedEventArgs e)
+    {
+        var placement = Placement;
+        if (placement is null)
+        {
+            return;
+        }
+
+        var isPinned = placement.TogglePin(this);
+        if (DataContext is FloatingPanelViewModel viewModel)
+        {
+            viewModel.IsPinned = isPinned;
+        }
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
